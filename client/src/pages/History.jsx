@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { serverUrl } from "../utils/config.js";
 import { AnimatePresence, motion } from "motion/react";
@@ -30,8 +30,6 @@ function History() {
   const [selectedNote, setSelectedNote] = useState(null);
   const [fetchingList, setFetchingList] = useState(true);
   const [loadingNote, setLoadingNote] = useState(false);
-  const [latencyInfo, setLatencyInfo] = useState(null);
-  const noteCacheRef = useRef(new Map());
 
   useEffect(() => {
     const fetchNotesHistory = async () => {
@@ -76,38 +74,16 @@ function History() {
   }, [searchQuery, topics]);
 
   const openNotes = async (noteId) => {
+    setLoadingNote(true);
     setActiveNoteId(noteId);
     if (window.innerWidth < 1024) {
       setIsSidebarOpen(false);
     }
-
-    // 1. Instant 0ms Client-Side Memory Cache
-    if (noteCacheRef.current.has(noteId)) {
-      const cached = noteCacheRef.current.get(noteId);
-      setSelectedNote(cached.content);
-      setLatencyInfo({
-        ms: 0,
-        source: "Client Memory Cache",
-        isCached: true,
-      });
-      return;
-    }
-
-    // 2. Fetch from server (< 100ms via Server LRU cache or indexed MongoDB)
-    setLoadingNote(true);
-    const t0 = performance.now();
     try {
       const res = await axios.get(serverUrl + `/api/notes/${noteId}`, {
         withCredentials: true,
       });
-      const clientDuration = Math.round(performance.now() - t0);
-      noteCacheRef.current.set(noteId, res.data);
       setSelectedNote(res.data.content);
-      setLatencyInfo({
-        ms: res.data.retrievalTimeMs ?? clientDuration,
-        source: res.data.source === "memory-cache" ? "Server RAM Cache" : "Indexed MongoDB",
-        isCached: res.data.isCached,
-      });
     } catch (error) {
       console.error("Failed to load note:", error);
       toast.error("Failed to retrieve note content.");
@@ -314,25 +290,7 @@ function History() {
             )}
 
             {!loadingNote && selectedNote && (
-              <div>
-                {latencyInfo && (
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-100 dark:border-gray-800">
-                    <div className="flex items-center gap-2">
-                      <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs font-semibold">
-                        <FaBolt className="text-emerald-500 animate-pulse" />
-                        <span>Retrieved in {latencyInfo.ms}ms</span>
-                      </span>
-                      <span className="text-[11px] text-gray-500 dark:text-gray-400">
-                        via {latencyInfo.source}
-                      </span>
-                    </div>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-mono font-medium">
-                      ⚡ sub-100ms verified
-                    </span>
-                  </div>
-                )}
-                <FinalResult result={selectedNote} noteId={activeNoteId} />
-              </div>
+              <FinalResult result={selectedNote} noteId={activeNoteId} />
             )}
           </section>
         </div>

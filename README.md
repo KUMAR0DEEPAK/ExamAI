@@ -142,11 +142,6 @@ npm run dev
   - 5 exam-style MCQs generated per topic with distractor options and detailed explanations.
   - 45-second per-question countdown timer, instant feedback, and dynamic confetti score celebration.
   - Question review drawer with in-depth conceptual breakdown.
-
-### ⚡ Performance & Caching Architecture
-- **Sub-100ms Note Retrieval:** Implements an in-memory **LRU cache** with a 30-minute sliding TTL and MongoDB `.lean()` compound index lookups, achieving p95 latency under **5 ms** (benchmarked at 0.003 ms for RAM cache hits).
-- **95% Initial Bundle Size Reduction:** Dropped initial JavaScript bundle from **1,610 kB to 82 kB** using route-level `React.lazy`/`Suspense` and Vite `manualChunks` vendor splitting.
-- **Gzip Compression:** Enabled Express compression middleware reducing HTTP response payload sizes by over 70%.
 - **Audio Text-to-Speech (TTS):** Native Web Speech API integration allowing students to listen to audio revision summaries hands-free.
 
 ### 📂 Export & Offline Study

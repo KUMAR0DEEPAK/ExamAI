@@ -69,8 +69,6 @@ function TopicName({ setResult, setNoteId, setLoading, loading, setError }) {
       setLoading(false);
       if (result.message) {
         toast.info(result.message);
-      } else if (result.isCached) {
-        toast.success(`Notes retrieved in ${result.retrievalTimeMs || 12}ms! ⚡`);
       } else {
         toast.success("Notes generated successfully with Gemini AI! 🎉");
       }
